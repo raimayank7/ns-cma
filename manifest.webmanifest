@@ -1,0 +1,38 @@
+{
+ "id": "/",
+ "name": "Nivesh Sahayak Bank Loan Reports",
+ "short_name": "NS Bank Loan Reports",
+ "description": "Free CMA data, project report, MPBF, DSCR and loan schedule",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "display_override": [
+  "window-controls-overlay",
+  "standalone"
+ ],
+ "launch_handler": {
+  "client_mode": "focus-existing"
+ },
+ "background_color": "#F6F8FB",
+ "theme_color": "#0B3B5B",
+ "lang": "en-IN",
+ "shortcuts": [],
+ "icons": [
+  {
+   "src": "/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
