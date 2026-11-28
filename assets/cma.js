@@ -57,9 +57,10 @@
         fld(T('cm.u.bank'), 'unit.bank', u.bank, 0, '') + fld(T('cm.u.start'), 'unit.start', u.start, 0, '') + fld(T('cm.u.employment'), 'unit.employment', u.employment) +
         sel(T('cm.u.sector'), 'unit.sector', u.sector, ['mfg', 'service', 'trade']) + sel(T('cm.u.scheme'), 'unit.scheme', u.scheme, ['general', 'mudra', 'pmegp', 'cgtmse']) +
         sel(T('cm.u.cat'), 'unit.cat', u.cat, ['general', 'special']) + sel(T('cm.u.area'), 'unit.area', u.area, ['urban', 'rural']) +
-        sel(T('cm.u.unitof'), 'unitOf', r.unitOf, ['r', 'l']) + fld(T('cm.u.purpose'), 'unit.purpose', u.purpose, 1, '') + fld(T('cm.u.repname'), 'name', r.name, 1, '') + '</div>';
+        sel(T('cm.u.unitof'), 'unitOf', r.unitOf, ['r', 'l']) + fld(T('cm.u.purpose'), 'unit.purpose', u.purpose, 1, '') + fld(T('cm.u.repname'), 'name', r.name, 1, '') + '</div>' +
+        (window.NSTbUi ? '<p class="tbf-go"><button type="button" class="btn sm" data-tab="figs">' + esc(T('tbf.cm.go')) + '</button></p>' : '');
     } else if (tab === 'figs') {
-      h = '<p class="note">' + esc(T('cm.h.figs', { u: unitWord[r.unitOf] })) + '</p><div class="row"><button type="button" class="btn sm" data-cm="addy">' + esc(T('cm.addy')) + '</button><button type="button" class="btn sm" data-cm="dely">' + esc(T('cm.dely')) + '</button></div>' +
+      h = '<p class="note">' + esc(T('cm.h.figs', { u: unitWord[r.unitOf] })) + '</p>' + fileBox() + '<div class="row"><button type="button" class="btn sm" data-cm="addy">' + esc(T('cm.addy')) + '</button><button type="button" class="btn sm" data-cm="dely">' + esc(T('cm.dely')) + '</button></div>' +
         '<div class="cm-scroll"><table class="cm-grid"><thead><tr><th scope="col">' + esc(T('cm.year')) + '</th>' + r.years.map(function (y, i) {
           return '<th scope="col">' + inp('years.' + i + '.label', y.label, ' aria-label="' + esc(T('cm.year')) + '"') + '<select data-p="years.' + i + '.kind" aria-label="' + esc(T('cm.kind')) + '">' + ['actual', 'estimate', 'projected'].map(function (k) { return '<option value="' + k + '"' + (k === y.kind ? ' selected' : '') + '>' + esc(T('cm.o.' + k)) + '</option>'; }).join('') + '</select></th>'; }).join('') + '</tr></thead><tbody>' +
         GROUPS.map(function (g) { return '<tr class="cm-gh"><th colspan="' + (r.years.length + 1) + '" scope="colgroup">' + esc(T(g[0])) + '</th></tr>' + g[1].map(function (k) {
@@ -82,6 +83,30 @@
       h = '<div class="row"><button type="button" class="btn primary" data-cm="print">' + esc(T('cm.print')) + '</button></div><p class="note">' + esc(T('cm.h.report')) + '</p><div id="cm-print">' + report(r) + '</div>';
     }
     $('#cm-body').innerHTML = h;
+    mountFiles(r);
+  }
+  /* ---------- bring your own file (byof2-audit-cma, 28 Nov 2026): trial balance(s), balance sheet + P&L Excel or Tally -> the figures grid ---------- */
+  var boxOpen = null;
+  function fileBox() {
+    if (!window.NSTbUi) return '';
+    var r = rep(), empty = r.years.every(function (y) { return C.ALL.every(function (k) { return !C.n(y[k]); }); });
+    var open = boxOpen != null ? boxOpen : empty;
+    return '<details class="tbf" data-tbbox="cm"' + (open ? ' open' : '') + '><summary>' + esc(T('tbf.cm.h')) + '</summary><div id="cm-tbf"></div></details>';
+  }
+  function mountFiles(r) {
+    var el = $('#cm-tbf'), TB = window.NSTb; if (!el || !window.NSTbUi) return;
+    window.NSTbUi.tbPanel(el, { key: 'cm-tb', what: T('tbf.cm.fill'), fillNote: T('tbf.cm.fillnote', { u: unitWord[r.unitOf] }),
+      targets: r.years.map(function (y, i) { return { id: i, label: (y.label || T('cm.year') + ' ' + (i + 1)) + ' (' + T('cm.o.' + y.kind) + ')', fy: TB.yearOf(y.label) }; }),
+      onFill: function (list) {
+        var k = r.unitOf === 'l' ? 100000 : 1, done = [];
+        list.forEach(function (it) {
+          var y = r.years[+it.target]; if (!y) return;
+          var v = TB.toCma(it.X); Object.keys(v).forEach(function (f) { y[f] = String(C.r2(C.n(v[f]) / k)); });
+          if (y.kind === 'projected') y.kind = 'actual';
+          done.push(y.label);
+        });
+        boxOpen = false; save(); body(); NS.toast(T('tbf.cm.ok', { y: done.join(', ') }));
+      } });
   }
   function costMsg(r, cs) {
     var u = r.unit, k = r.unitOf === 'l' ? 100000 : 1, out = [];
@@ -189,6 +214,7 @@
     var p = e.target.getAttribute('data-p'); if (p && e.target.tagName === 'SELECT') { setPath(rep(), p, e.target.value); save(); if (tab !== 'figs') body(); }
     if (p === 'dpMargin') body();
   });
+  root.addEventListener('toggle', function (e) { var d = e.target; if (d && d.getAttribute && d.getAttribute('data-tbbox') === 'cm') boxOpen = d.open; }, true);
   root.addEventListener('click', function (e) {
     var tb = e.target.closest('[data-tab]'); if (tb) { tab = tb.getAttribute('data-tab'); shell(); return; }
     var b = e.target.closest('[data-cm]'); if (!b) return;
