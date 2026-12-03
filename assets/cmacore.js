@@ -12,7 +12,7 @@
   var AS = ['netfa', 'invest', 'othnca', 'rmstock', 'wip', 'fgstock', 'debtors', 'othca', 'cash'];
   var ALL = PL.concat(LI, AS);
   function n(v) { var x = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(x) ? x : 0; }
-  function r2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }
+  function r2(x) { return Math.round((+x + Number.EPSILON) * 100) / 100; }
   function div(a, b) { return b ? a / b : null; }
   function blank(label, kind) { var y = { label: label || '', kind: kind || 'projected' }; ALL.forEach(function (k) { y[k] = ''; }); return y; }
 
