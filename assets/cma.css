@@ -54,7 +54,7 @@
 .tbf-drop{border:2px dashed var(--line);border-radius:var(--r,12px);padding:14px;background:var(--surface2,var(--surface));text-align:center}
 .tbf-drop.on{border-color:var(--accent);background:var(--surface)}.tbf-drop .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}.tbf-drop p{margin:6px 0}
 .tbf-st{display:flex;align-items:center;gap:10px;font-size:1rem;margin:18px 0 8px}
-.tbf-st span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;flex:none}
+.tbf-st span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink,#fff);font-weight:800;flex:none}
 .tbf-per{padding:12px;margin:8px 0}.tbf-per p{margin:4px 0 8px;overflow-wrap:anywhere}.tbf-kv{width:100%;max-width:560px;border-collapse:collapse;margin:6px 0}.tbf-kv th,.tbf-kv td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;font-weight:500;color:inherit;background:none}.tbf-kv td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.tbf-kv tr.bad td,.tbf-kv tr.bad th{color:var(--bad,#dc2626);font-weight:700}
 .tbf-map select{max-width:100%;min-width:180px}.tbf-map th[scope=row]{font-weight:600;overflow-wrap:anywhere;min-width:140px}.tbf-probs{margin:8px 0}.tbf-probs li{margin:3px 0}
 .tbf-go{margin:10px 0 0}
